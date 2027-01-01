@@ -87,8 +87,13 @@ def _copy_workspace_for_sandbox(source_root: Path, dest_root: Path) -> None:
             shutil.copytree(
                 item,
                 target,
-                ignore=shutil.ignore_patterns(*IGNORED_DIRS, *SENSITIVE_FILENAMES),
-                symlinks=False,
+                ignore=lambda directory, names: {
+                    name for name in names
+                    if name in IGNORED_DIRS
+                    or name in SENSITIVE_FILENAMES
+                    or (Path(directory) / name).is_symlink()
+                },
+                symlinks=True,
             )
         elif item.is_file():
             shutil.copy2(item, target)

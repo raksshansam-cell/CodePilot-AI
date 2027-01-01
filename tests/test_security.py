@@ -145,3 +145,30 @@ def test_docker_sandbox_command_and_mocked_execution(tmp_path: Path) -> None:
         res_missing = runner.run_tests(tmp_path, "pytest")
         assert res_missing.sandbox_mode == "unavailable"
         assert res_missing.passed is False
+
+
+def test_sandbox_copy_blocks_nested_symlink(tmp_path):
+    import pytest
+
+    from backend.security.sandbox import _copy_workspace_for_sandbox
+
+    source = tmp_path / "source"
+    destination = tmp_path / "destination"
+    nested = source / "nested"
+    nested.mkdir(parents=True)
+    destination.mkdir()
+
+    private_file = tmp_path / "private.txt"
+    private_file.write_text("private test data")
+    (nested / "safe.txt").write_text("safe")
+
+    try:
+        (nested / "link.txt").symlink_to(private_file)
+    except OSError:
+        pytest.skip("Symlinks unavailable on this system")
+
+    _copy_workspace_for_sandbox(source, destination)
+
+    assert (destination / "nested" / "safe.txt").is_file()
+    assert not (destination / "nested" / "link.txt").exists()
+    assert not (destination / "nested" / "link.txt").is_symlink()

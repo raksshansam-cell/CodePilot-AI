@@ -200,7 +200,7 @@ class RejectionRequest(BaseModel):
 
 class RunTestsRequest(BaseModel):
     command: str = "pytest"
-    approved: bool = True
+    approved: bool = False
 
 
 class TaskDetail(BaseModel):

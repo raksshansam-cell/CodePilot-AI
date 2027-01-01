@@ -263,6 +263,12 @@ def test_end_to_end_task_approval_and_persistence(tmp_path: Path) -> None:
         assert "1 + percent / 100" in original_disk
 
         # Approve & run sandboxed tests
+        unauthorized_test = client.post(
+            f"/api/tasks/{task_id}/tests/run",
+            json={"command": "pytest"},
+        )
+        assert unauthorized_test.status_code == 400
+
         approve_resp = client.post(
             f"/api/tasks/{task_id}/approve",
             json={"note": "Looks good", "run_tests_after_apply": True, "test_command": "pytest"},
